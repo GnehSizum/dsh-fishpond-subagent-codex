@@ -1,1 +1,25 @@
-<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14.9893" y="15.1877" width="12.2365" height="12.2365" rx="2" fill="url(#dsh_plugin_art_R0a)" fill-opacity="0.8"></rect><rect x="8.87109" y="9.0697" width="12.2365" height="12.2365" rx="2" fill="url(#dsh_plugin_art_R0b)" fill-opacity="0.8"></rect><defs><linearGradient id="dsh_plugin_art_R0a" x1="21.1075" y1="15.1877" x2="21.1075" y2="27.4243" gradientUnits="userSpaceOnUse"><stop stop-color="#45E7A4"></stop><stop offset="1" stop-color="#05909D"></stop></linearGradient><linearGradient id="dsh_plugin_art_R0b" x1="14.9894" y1="9.0697" x2="14.9894" y2="21.3063" gradientUnits="userSpaceOnUse"><stop stop-color="#69B9FF"></stop><stop offset="1" stop-color="#324DE2"></stop></linearGradient></defs></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Agent Fleet · Codex">
+  <defs>
+    <linearGradient id="codex-fish" x1="20%" y1="10%" x2="50%" y2="100%">
+      <stop stop-color="#2B63C8" offset="0"/>
+      <stop stop-color="#0A235E" offset="1"/>
+    </linearGradient>
+    <linearGradient id="codex-mark" gradientUnits="userSpaceOnUse" x1="4" y1="0" x2="14" y2="24">
+      <stop stop-color="#7CD5FF" offset="0"/>
+      <stop stop-color="#308FE4" offset="1"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#F1F7FF"/>
+  <path transform="translate(18.5 4.75) scale(1.25)" fill-rule="evenodd" fill="url(#codex-mark)"
+    d="M15.331 2.054A6.045 6.045 0 0 1 22.278 9.912A6.045 6.045 0 0 1 18.948 19.857A6.045 6.045 0 0 1 8.669 21.946A6.045 6.045 0 0 1 1.722 14.088A6.045 6.045 0 0 1 5.052 4.143A6.045 6.045 0 0 1 15.331 2.054Z
+      M6.315 6.045A4.475 4.475 0 0 1 13.697 2.643L8.277 5.772A.785 .785 0 0 0 7.885 6.452L7.885 12.563 6.315 11.656Z
+      M14.315 4.099A4.475 4.475 0 0 1 20.952 8.791L15.533 5.662A.785 .785 0 0 0 14.747 5.662L9.455 8.718 9.455 6.905Z
+      M20 10.054A4.475 4.475 0 0 1 19.255 18.148L19.255 11.89A.785 .785 0 0 0 18.863 11.21L13.57 8.155 15.14 7.248Z
+      M17.685 17.955A4.475 4.475 0 0 1 10.303 21.357L15.723 18.228A.785 .785 0 0 0 16.115 17.548L16.115 11.437 17.685 12.344Z
+      M9.685 19.901A4.475 4.475 0 0 1 3.048 15.209L8.468 18.338A.785 .785 0 0 0 9.253 18.338L14.545 15.282 14.545 17.095Z
+      M4 13.946A4.475 4.475 0 0 1 4.745 5.852L4.745 12.11A.785 .785 0 0 0 5.137 12.79L10.43 15.845 8.86 16.752Z
+      M12 9.061 14.545 10.531 14.545 13.469 12 14.939 9.455 13.469 9.455 10.531Z"/>
+  <path transform="translate(32.5 43.5) scale(2.48) rotate(-11) translate(-12 -16)" fill="url(#codex-fish)"
+    d="M1.88 13.06 C2.56 20.75 10.87 25.44 16.28 19.8 Q16.86 19.18 17.57 19.31 C19.49 19.69 21.19 18.71 21.84 17.33 Q22.2 16.58 21.3 16.61 Q18.2 16.71 16.4 14.74 Q15.86 14.16 15.44 14.82 Q14.77 15.75 15.19 17.07 Q15.36 17.59 14.69 17.73 Q12.52 18.18 11.37 16.53 Q11.05 16.06 11.49 15.69 L12.72 14.69 Q13.29 14.22 12.6 13.81 Q11.33 13.07 9.69 13.28 Q9.38 13.31 9.17 13.08 C6 9.6 1.57 9.52 1.88 13.06 Z"/>
+</svg>
