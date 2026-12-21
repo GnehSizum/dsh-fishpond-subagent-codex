@@ -1,9 +1,9 @@
 - insert:
-    - id: subagent-codex
-      name: '@deepseek-ai/dsh-subagent-codex'
-    - id: tool-subagent-codex
+    - id: fleet-subagent-codex
+      name: 'dsh-fleet-subagent-codex'
+    - id: tool-fleet-subagent-codex
       name: '@deepseek-ai/dsh-tool-subagent'
       config:
-        provider: codex
+        provider: fleet-codex
         toolName: subagent_codex
         maxDepth: provider-managed

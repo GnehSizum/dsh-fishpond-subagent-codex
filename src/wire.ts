@@ -1,10 +1,10 @@
 /**
- * Minimal Codex app-server 0.153.4 protocol adapter. The shared JSON-RPC
+ * Minimal Codex app-server stdio protocol adapter. The shared JSON-RPC
  * transport owns framing and request correlation; this module owns only the
  * product methods, current thread/turn association, unattended approval
  * responses, and terminal-answer selection.
  *
- * @module @deepseek-ai/dsh-subagent-codex/wire
+ * @module dsh-fleet-subagent-codex/wire
  */
 
 import type { Readable, Writable } from 'node:stream'
@@ -45,14 +45,14 @@ const THREAD_PERMISSION_PARAMS: Readonly<Record<CodexPermissionMode, JsonObject>
 
 function object(value: unknown, label: string): JsonObject {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`subagent-codex: app-server returned invalid ${label}`)
+    throw new Error(`dsh-fleet-subagent-codex: app-server returned invalid ${label}`)
   }
   return value as JsonObject
 }
 
 function string(value: unknown, label: string): string {
   if (typeof value !== 'string' || value.length === 0) {
-    throw new Error(`subagent-codex: app-server returned invalid ${label}`)
+    throw new Error(`dsh-fleet-subagent-codex: app-server returned invalid ${label}`)
   }
   return value
 }
@@ -64,7 +64,7 @@ function unattendedDecision(params: JsonObject): 'cancel' | 'decline' {
     if (available.includes('cancel')) return 'cancel'
     if (available.includes('decline')) return 'decline'
   }
-  throw new Error('subagent-codex: app-server offered no unattended approval decision')
+  throw new Error('dsh-fleet-subagent-codex: app-server offered no unattended approval decision')
 }
 
 function numericHttpStatus(value: unknown): number | undefined {
@@ -165,7 +165,7 @@ function thrown(value: unknown): Error {
 function abortError(signal: AbortSignal): Error {
   return signal.reason instanceof Error
     ? signal.reason
-    : new Error(`subagent-codex: app-server request aborted: ${errorMessage(signal.reason)}`)
+    : new Error(`dsh-fleet-subagent-codex: app-server request aborted: ${errorMessage(signal.reason)}`)
 }
 
 async function raceAbort<T>(pending: Promise<T>, signal: AbortSignal): Promise<T> {
@@ -297,7 +297,7 @@ export class CodexAppServerWire {
     const thread = object(response.thread, 'thread/start thread')
     const id = string(thread.id, 'thread/start thread id')
     if (thread.ephemeral !== true) {
-      throw new Error('subagent-codex: app-server did not create an ephemeral thread')
+      throw new Error('dsh-fleet-subagent-codex: app-server did not create an ephemeral thread')
     }
     this.threadId = id
   }
@@ -365,12 +365,12 @@ export class CodexAppServerWire {
         return { output: this.collectOutput(), stopReason: 'max-tokens' }
       }
       const detail = status === 'failed' ? `: ${parsed.category}` : ''
-      throw new Error(`subagent-codex: Codex turn ended with status ${String(status)}${detail}`)
+      throw new Error(`dsh-fleet-subagent-codex: Codex turn ended with status ${String(status)}${detail}`)
     }
     const output = this.collectOutput()
     if (output.length === 0) {
       this.recordFailure({ stage: 'turn', category: 'invalid-result' })
-      throw new Error('subagent-codex: Codex completed without an answer')
+      throw new Error('dsh-fleet-subagent-codex: Codex completed without an answer')
     }
     return { output, stopReason: 'completed' }
   }
@@ -444,22 +444,22 @@ export class CodexAppServerWire {
 
   private readonly onInputEnd = (): void => {
     this.inputEnded = true
-    this.fail(new Error('subagent-codex: app-server protocol stream closed'))
+    this.fail(new Error('dsh-fleet-subagent-codex: app-server protocol stream closed'))
   }
 
   private observePendingTurnId(id: string): void {
     if (this.turnCompleted === undefined) {
-      throw new Error('subagent-codex: app-server referenced a turn before turn/start')
+      throw new Error('dsh-fleet-subagent-codex: app-server referenced a turn before turn/start')
     }
     if (this.pendingTurnId !== undefined && this.pendingTurnId !== id) {
-      throw new Error('subagent-codex: app-server referenced conflicting turns')
+      throw new Error('dsh-fleet-subagent-codex: app-server referenced conflicting turns')
     }
     this.pendingTurnId = id
   }
 
   private commitTurnId(id: string): void {
     if (this.pendingTurnId !== undefined && this.pendingTurnId !== id) {
-      throw new Error('subagent-codex: turn/start response did not match the active turn')
+      throw new Error('dsh-fleet-subagent-codex: turn/start response did not match the active turn')
     }
     this.turnId = id
     const pendingDiagnostic = this.pendingDiagnostic
@@ -492,7 +492,7 @@ export class CodexAppServerWire {
     nullableTurn = false,
   ): boolean {
     if (params.threadId !== this.threadId) {
-      throw new Error('subagent-codex: app-server request referenced another thread')
+      throw new Error('dsh-fleet-subagent-codex: app-server request referenced another thread')
     }
     if (nullableTurn && params.turnId === null) return false
     const id = string(params.turnId, 'server request turn id')
@@ -501,7 +501,7 @@ export class CodexAppServerWire {
       return true
     }
     if (id !== this.turnId) {
-      throw new Error('subagent-codex: app-server request referenced another turn')
+      throw new Error('dsh-fleet-subagent-codex: app-server request referenced another turn')
     }
     return false
   }
@@ -624,7 +624,7 @@ export class CodexAppServerWire {
           )
           return Promise.resolve({ action: 'decline', content: null, _meta: null })
         default:
-          throw new Error(`subagent-codex: unsupported app-server request ${JSON.stringify(method)}`)
+          throw new Error(`dsh-fleet-subagent-codex: unsupported app-server request ${JSON.stringify(method)}`)
       }
     } catch (error: unknown) {
       const normalized = thrown(error)
@@ -668,7 +668,7 @@ export class CodexAppServerWire {
       if (item.type !== 'agentMessage') return
       const text = typeof item.text === 'string'
         ? item.text
-        : (() => { throw new Error('subagent-codex: app-server returned an invalid agent message') })()
+        : (() => { throw new Error('dsh-fleet-subagent-codex: app-server returned an invalid agent message') })()
       if (item.phase === 'final_answer') {
         this.lastFinalAnswer = text
       } else if (item.phase === 'partial_answer') {
@@ -679,7 +679,7 @@ export class CodexAppServerWire {
       } else if (item.phase === null) {
         this.lastUnphasedAnswer = text
       } else if (item.phase !== 'commentary') {
-        throw new Error(`subagent-codex: app-server returned an unknown agent message phase ${JSON.stringify(item.phase)}`)
+        throw new Error(`dsh-fleet-subagent-codex: app-server returned an unknown agent message phase ${JSON.stringify(item.phase)}`)
       }
       return
     }
@@ -702,7 +702,7 @@ export class CodexAppServerWire {
     if (id !== this.turnId) return
     this.terminalObserved = true
     if (!['completed', 'interrupted', 'failed'].includes(String(turn.status))) {
-      throw new Error(`subagent-codex: app-server returned invalid terminal turn status ${String(turn.status)}`)
+      throw new Error(`dsh-fleet-subagent-codex: app-server returned invalid terminal turn status ${String(turn.status)}`)
     }
     turnCompleted.resolve({
       params,

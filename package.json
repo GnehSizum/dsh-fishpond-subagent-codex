@@ -1,24 +1,11 @@
 {
-  "name": "@deepseek-ai/dsh-subagent-codex",
-  "description": "One-shot Codex subagent provider over the official app-server protocol",
-  "version": "0.3.0-rc.4",
-  "publishConfig": {
-    "access": "public"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
-    "directory": "packages/subagent/subagent-codex"
-  },
+  "name": "dsh-fleet-subagent-codex",
+  "description": "One-shot Fleet Codex subagent for DeepSeek Harness using the system Codex CLI",
+  "version": "0.1.0",
   "type": "module",
   "main": "lib/index.js",
-  "types": "lib/types/index.d.ts",
   "exports": {
-    ".": {
-      "types": "./lib/types/index.d.ts",
-      "default": "./lib/index.js"
-    },
-    "./src/*": "./src/*",
+    ".": "./lib/index.js",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
     "./cordis.patch.yml": "./cordis.patch.yml"
@@ -28,10 +15,8 @@
     "locale/*.json",
     "lib/index.js",
     "cordis.patch.yml",
-    "lib/types/**/*.d.ts",
-    "lib/types/**/*.d.ts.map",
-    "lib/**/*.js.map",
-    "src"
+    "README.md",
+    "LICENSE"
   ],
   "license": "MIT",
   "dsh": {
@@ -52,29 +37,31 @@
     "@deepseek-ai/dsh-brand": "0.3.0-rc.4",
     "@deepseek-ai/dsh-sdk-protocol": "0.3.0-rc.4",
     "@deepseek-ai/schemastery": "~3.20.1",
-    "@openai/codex": "0.153.4",
     "@deepseek-ai/dsh-tool-subagent": "0.3.0-rc.4"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "~4.2.1",
-    "@deepseek-ai/cordis-plugin-include": "~1.2.1",
-    "@deepseek-ai/cordis-plugin-loader": "~1.2.1",
-    "@deepseek-ai/dsh-agent": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-app-boot": "0.3.0-rc.4",
     "@deepseek-ai/dsh-error": "0.3.0-rc.4",
     "@deepseek-ai/dsh-llm": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-loader-smoke": "0.3.0-rc.4",
     "@deepseek-ai/dsh-session": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-session-checkpoint-policy": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-session-projection": "0.3.0-rc.4",
     "@deepseek-ai/dsh-subagent": "0.3.0-rc.4",
     "@deepseek-ai/dsh-subprocess": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-subprocess-local": "0.3.0-rc.4",
     "@deepseek-ai/dsh-timeout": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-tool-jobs": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-session-data-persisted": "0.3.0-rc.4"
+    "@deepseek-ai/dsh-subprocess-local": "0.3.0-rc.4",
+    "@types/node": "^24.0.0",
+    "tsdown": "^0.22.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
   },
-  "icon": "./icon.svg"
+  "icon": "./icon.svg",
+  "engines": {
+    "node": ">=24",
+    "dsh": "0.3.0-rc.4"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsdown",
+    "check": "npm run typecheck && npm test && npm run build"
+  }
 }

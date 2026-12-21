@@ -4,13 +4,11 @@
  * creation, flatten post-publication failures, and dispose to whole-range
  * quiescence.
  *
- * @module @deepseek-ai/dsh-subagent-codex/run
+ * @module dsh-fleet-subagent-codex/run
  */
 
 import { randomUUID } from 'node:crypto'
-import { readFileSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { dirname, resolve } from 'node:path'
+import { writeFileSync } from 'node:fs'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { ContentBlock } from '@deepseek-ai/dsh-llm'
 import type { SessionId } from '@deepseek-ai/dsh-session'
@@ -25,7 +23,7 @@ import {
 import type {
   SubprocessHandle,
   SubprocessOutcome,
-  SubprocessSpawnSpec,
+  SubprocessRuntime,
 } from '@deepseek-ai/dsh-subprocess'
 import {
   CodexAppServerWire,
@@ -34,23 +32,6 @@ import {
 
 /** Default POSIX grace between subprocess termination tiers. */
 export const DEFAULT_DISPOSE_GRACE_MS = 3_000
-
-interface CodexPackageManifest {
-  readonly bin: {
-    readonly codex: string
-  }
-}
-
-const codexPackageJsonPath = createRequire(import.meta.url).resolve('@openai/codex/package.json')
-const codexPackageManifest = JSON.parse(
-  readFileSync(codexPackageJsonPath, 'utf8'),
-) as CodexPackageManifest
-
-/** Absolute package-local JavaScript wrapper selected by the package manifest. */
-const CODEX_PACKAGE_BIN = resolve(
-  dirname(codexPackageJsonPath),
-  codexPackageManifest.bin.codex,
-)
 
 /** Profile-selectable non-interactive Codex permission mode. */
 export type CodexPermissionMode =
@@ -109,7 +90,7 @@ class CodexRunFailure extends Error {
     cause?: unknown,
   ) {
     super(
-      `subagent-codex: ${failureDiagnostic(facts)}`,
+      `dsh-fleet-subagent-codex: ${failureDiagnostic(facts)}`,
       cause === undefined ? undefined : { cause },
     )
     this.name = 'CodexRunFailure'
@@ -128,14 +109,6 @@ export function codexStartupFailure(cause: unknown): Error {
   }, cause)
 }
 
-/**
- * Fixed package-local app-server command, independent of the host `PATH`.
- * @returns Node, the official wrapper, and the fixed app-server arguments.
- */
-export function codexAppServerArgv(): string[] {
-  return [process.execPath, CODEX_PACKAGE_BIN, 'app-server', '--stdio']
-}
-
 /** Fully resolved inputs for one Codex app-server run. */
 export interface CodexRunSpec {
   /** Selected child working directory, also supplied to `thread/start`. */
@@ -148,8 +121,8 @@ export interface CodexRunSpec {
   readonly env: Record<string, string>
   /** Subprocess termination grace passed to the shared managed-range owner. */
   readonly disposeGraceMs: number
-  /** Shared subprocess service spawn operation. */
-  readonly spawn: (spec: SubprocessSpawnSpec) => SubprocessHandle
+  /** Resolve and launch in the same execution environment. */
+  readonly subprocess: Pick<SubprocessRuntime, 'resolveExecutable' | 'spawn'>
   /** Diagnostic sink for a post-publication error flattened into a result. */
   readonly onError?: (error: Error, stopReason: SubagentStopReason) => void
 }
@@ -166,17 +139,17 @@ function thrown(value: unknown): Error {
  */
 export function textTask(prompt: readonly ContentBlock[]): string[] {
   if (prompt.length === 0) {
-    throw new Error('subagent-codex: the one-shot task must contain only text blocks')
+    throw new Error('dsh-fleet-subagent-codex: the one-shot task must contain only text blocks')
   }
   const texts: string[] = []
   for (const block of prompt) {
     if (block.type !== 'text') {
-      throw new Error('subagent-codex: the one-shot task must contain only text blocks')
+      throw new Error('dsh-fleet-subagent-codex: the one-shot task must contain only text blocks')
     }
     texts.push(block.text)
   }
   if (texts.every(text => text.trim().length === 0)) {
-    throw new Error('subagent-codex: the one-shot task must not be empty')
+    throw new Error('dsh-fleet-subagent-codex: the one-shot task must not be empty')
   }
   return texts
 }
@@ -228,23 +201,29 @@ export async function startCodexRun(
 ): Promise<SubagentRun> {
   const texts = textTask(request.prompt)
   if (request.signal.aborted) {
-    throw new Error('subagent-codex: request was aborted before app-server startup')
+    throw new Error('dsh-fleet-subagent-codex: request was aborted before app-server startup')
   }
 
   let child: SubprocessHandle
   try {
-    child = spec.spawn({
-      argv: codexAppServerArgv(),
+    // Consume the launcher override here. Never forward the host environment
+    // wholesale or fall back to another executable after an explicit miss.
+    const { DSH_FLEET_SUBAGENT_CODEX_BIN: override, ...env } = spec.env
+    const command = override ?? process.env.DSH_FLEET_SUBAGENT_CODEX_BIN ?? 'codex'
+    const bin = await spec.subprocess.resolveExecutable(command, env, request.signal)
+    request.signal.throwIfAborted()
+    child = spec.subprocess.spawn({
+      argv: [bin, 'app-server', '--stdio'],
       cwd: spec.cwd,
       stdio: { stdin: 'pipe', stdout: 'pipe', stderr: 'pipe' },
       graceMs: spec.disposeGraceMs,
-      env: spec.env,
+      env,
     })
   } catch (error: unknown) {
-    throw new CodexRunFailure({
-      stage: 'initialize',
-      category: 'unknown',
-    }, thrown(error))
+    if (request.signal.aborted) {
+      throw new Error('dsh-fleet-subagent-codex: request was aborted before app-server startup')
+    }
+    throw codexStartupFailure(thrown(error))
   }
 
   const wire = new CodexAppServerWire(
@@ -306,7 +285,7 @@ export async function startCodexRun(
   const runAbort = new AbortController()
   const requestCancel = (): void => {
     if (runAbort.signal.aborted) return
-    runAbort.abort(new Error('subagent-codex: run cancelled locally'))
+    runAbort.abort(new Error('dsh-fleet-subagent-codex: run cancelled locally'))
     wire.interrupt()
   }
   const onAbort = (): void => { requestCancel() }
@@ -343,12 +322,12 @@ export async function startCodexRun(
       )
     }
     if (cancelledBeforeCleanup) {
-      throw new Error('subagent-codex: request was aborted before run publication')
+      throw new Error('dsh-fleet-subagent-codex: request was aborted before run publication')
     }
     try {
       request.signal.throwIfAborted()
     } catch {
-      throw new Error('subagent-codex: request was aborted before run publication')
+      throw new Error('dsh-fleet-subagent-codex: request was aborted before run publication')
     }
     throw failure
   }

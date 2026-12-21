@@ -1,9 +1,9 @@
 /**
  * Profile-named Codex one-shot subagent provider. Every accepted run starts a
- * fresh official package-local Codex wrapper with `app-server --stdio` in the
+ * fresh system Codex CLI with `app-server --stdio` in the
  * delegating Session's workspace and publishes only after an ephemeral thread exists.
  *
- * @module @deepseek-ai/dsh-subagent-codex
+ * @module dsh-fleet-subagent-codex
  */
 
 import type { Context } from '@deepseek-ai/cordis'
@@ -27,14 +27,14 @@ import {
   type CodexRunSpec,
 } from './run.ts'
 
-export const name = 'subagent-codex'
+export const name = 'dsh-fleet-subagent-codex'
 export const inject = ['subagents', 'subprocess']
 
-const DEFAULT_PROVIDER_NAME = 'codex'
+const DEFAULT_PROVIDER_NAME = 'fleet-codex'
 
 /** Deployment-owned model, permission, environment, and process-release settings. */
 export interface Config {
-  /** Provider name on `ctx.subagents` (default `codex`). */
+  /** Provider name on `ctx.subagents` (default `fleet-codex`). */
   providerName?: string
   /** Native Codex model fixed for this instance; omitted to inherit Codex settings. */
   model?: string
@@ -73,11 +73,11 @@ class CodexProvider implements SubagentProvider {
   start(request: ResolvedSubagentStartRequest) {
     let cwd: string
     try {
-      cwd = assertUsableCwd('subagent-codex', 'child cwd', request.cwd)
+      cwd = assertUsableCwd('dsh-fleet-subagent-codex', 'child cwd', request.cwd)
     } catch (error: unknown) {
       if (request.signal.aborted) {
         throw new Error(
-          'subagent-codex: request was aborted before app-server startup',
+          'dsh-fleet-subagent-codex: request was aborted before app-server startup',
         )
       }
       throw codexStartupFailure(error)
@@ -88,10 +88,10 @@ class CodexProvider implements SubagentProvider {
       permissionMode: this.config.permissionMode,
       env: this.config.env,
       disposeGraceMs: this.config.disposeGraceMs,
-      spawn: spawnSpec => this.ctx.subprocess.spawn(spawnSpec),
+      subprocess: this.ctx.subprocess,
       onError: (error, stopReason) => {
         this.ctx.logger.warn(
-          `subagent-codex "${this.name}": child run failed (${stopReason}): ${error.message}`,
+          `dsh-fleet-subagent-codex "${this.name}": child run failed (${stopReason}): ${error.message}`,
         )
       },
     }
@@ -108,18 +108,18 @@ export function apply(ctx: Context, config: Config): void {
   const resolved: ResolvedConfig = {
     providerName: config.providerName ?? DEFAULT_PROVIDER_NAME,
     ...config.model === undefined ? {} : { model: config.model },
-    env: config.env as Record<string, string>,
+    env: config.env ?? {},
     permissionMode: config.permissionMode ?? DEFAULT_CODEX_PERMISSION_MODE,
-    disposeGraceMs: config.disposeGraceMs as number,
+    disposeGraceMs: config.disposeGraceMs ?? DEFAULT_DISPOSE_GRACE_MS,
   }
   assertPositiveFinite(
-    'subagent-codex',
+    'dsh-fleet-subagent-codex',
     'disposeGraceMs',
     resolved.disposeGraceMs,
   )
   if (resolved.disposeGraceMs > MAX_TIMER_DELAY_MS) {
     throw new Error(
-      `subagent-codex: disposeGraceMs must be no greater than ${MAX_TIMER_DELAY_MS}`,
+      `dsh-fleet-subagent-codex: disposeGraceMs must be no greater than ${MAX_TIMER_DELAY_MS}`,
     )
   }
   ctx.subagents.registerProvider(new CodexProvider(
