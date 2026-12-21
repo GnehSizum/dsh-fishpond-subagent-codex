@@ -2,12 +2,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Agent Fleet · Codex">
   <defs>
     <linearGradient id="codex-fish" x1="20%" y1="10%" x2="50%" y2="100%">
-      <stop stop-color="#2B63C8" offset="0"/>
-      <stop stop-color="#0A235E" offset="1"/>
+      <stop stop-color="#146FE4" offset="0"/>
+      <stop stop-color="#0F348C" offset="1"/>
     </linearGradient>
     <linearGradient id="codex-mark" gradientUnits="userSpaceOnUse" x1="4" y1="0" x2="14" y2="24">
-      <stop stop-color="#7CD5FF" offset="0"/>
-      <stop stop-color="#308FE4" offset="1"/>
+      <stop stop-color="#55B7EF" offset="0"/>
+      <stop stop-color="#146FE4" offset="1"/>
     </linearGradient>
   </defs>
   <path transform="translate(18.5 4.75) scale(1.25)" fill-rule="evenodd" fill="url(#codex-mark)"
