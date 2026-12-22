@@ -1,5 +1,7 @@
 # dsh-fishpond-subagent-codex
 
+![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-blue?style=flat-square) ![Node.js](https://img.shields.io/badge/Node.js-24%2B-3c873a?style=flat-square) ![Provider](https://img.shields.io/badge/provider-fishpond--codex-6b46c1?style=flat-square) ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 A local one-shot Codex subagent for [DeepSeek Harness](https://github.com/deepseek-ai/dsh), derived from [`@deepseek-ai/dsh-subagent-codex@0.3.0-rc.4`](https://www.npmjs.com/package/@deepseek-ai/dsh-subagent-codex/v/0.3.0-rc.4) (MIT; see [LICENSE](LICENSE)). It uses the system Codex CLI via `codex app-server --stdio` and registers provider `fishpond-codex` with tool `subagent_codex` (`maxDepth: provider-managed`).

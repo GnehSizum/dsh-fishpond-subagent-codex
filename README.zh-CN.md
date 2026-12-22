@@ -1,5 +1,7 @@
 # dsh-fishpond-subagent-codex
 
+![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-blue?style=flat-square) ![Node.js](https://img.shields.io/badge/Node.js-24%2B-3c873a?style=flat-square) ![Provider](https://img.shields.io/badge/provider-fishpond--codex-6b46c1?style=flat-square) ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+
 [English](README.md) | 简体中文
 
 一个用于 DeepSeek Harness 的本地一次性 Codex 子智能体，基于 [`@deepseek-ai/dsh-subagent-codex@0.3.0-rc.4`](https://www.npmjs.com/package/@deepseek-ai/dsh-subagent-codex/v/0.3.0-rc.4) 二次开发（MIT，见 [LICENSE](LICENSE)）。它通过 `codex app-server --stdio` 调用系统 Codex CLI，注册 provider `fishpond-codex` 和工具 `subagent_codex`（`maxDepth: provider-managed`）。
