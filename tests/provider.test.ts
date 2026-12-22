@@ -7,7 +7,7 @@ import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { apply, Config, name } from '../src/index.ts'
 
-const override = 'DSH_FLEET_SUBAGENT_CODEX_BIN'
+const override = 'DSH_FISHPOND_SUBAGENT_CODEX_BIN'
 const ctx = new Context()
 const runtime = new LocalSubprocessRuntime(ctx)
 let cwd: string
@@ -60,7 +60,7 @@ async function start(scenario = 'success', config: Config = {}) {
     ...config,
     env: { SCENARIO: scenario, ...config.env },
   }))
-  expect(provider.name).toBe('fleet-codex')
+  expect(provider.name).toBe('fishpond-codex')
   run = await provider.start!({
     cwd,
     signal: controller.signal,
@@ -75,7 +75,7 @@ function trace() {
 }
 
 it('uses PATH, native settings and a single ephemeral thread without a model override', async () => {
-  expect(name).toBe('dsh-fleet-subagent-codex')
+  expect(name).toBe('dsh-fishpond-subagent-codex')
   expect(await (await start()).result).toEqual({
     output: [{ type: 'text', text: 'final text' }],
     stopReason: 'completed',

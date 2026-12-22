@@ -1,6 +1,6 @@
 {
-  "name": "dsh-fleet-subagent-codex",
-  "description": "One-shot Fleet Codex subagent for DeepSeek Harness using the system Codex CLI",
+  "name": "dsh-fishpond-subagent-codex",
+  "description": "One-shot Fishpond Codex subagent for DeepSeek Harness using the system Codex CLI",
   "version": "0.1.0",
   "type": "module",
   "main": "lib/index.js",

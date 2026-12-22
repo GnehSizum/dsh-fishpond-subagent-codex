@@ -3,7 +3,7 @@
  * fresh system Codex CLI with `app-server --stdio` in the
  * delegating Session's workspace and publishes only after an ephemeral thread exists.
  *
- * @module dsh-fleet-subagent-codex
+ * @module dsh-fishpond-subagent-codex
  */
 
 import type { Context } from '@deepseek-ai/cordis'
@@ -27,14 +27,14 @@ import {
   type CodexRunSpec,
 } from './run.ts'
 
-export const name = 'dsh-fleet-subagent-codex'
+export const name = 'dsh-fishpond-subagent-codex'
 export const inject = ['subagents', 'subprocess']
 
-const DEFAULT_PROVIDER_NAME = 'fleet-codex'
+const DEFAULT_PROVIDER_NAME = 'fishpond-codex'
 
 /** Deployment-owned model, permission, environment, and process-release settings. */
 export interface Config {
-  /** Provider name on `ctx.subagents` (default `fleet-codex`). */
+  /** Provider name on `ctx.subagents` (default `fishpond-codex`). */
   providerName?: string
   /** Native Codex model fixed for this instance; omitted to inherit Codex settings. */
   model?: string
@@ -73,11 +73,11 @@ class CodexProvider implements SubagentProvider {
   start(request: ResolvedSubagentStartRequest) {
     let cwd: string
     try {
-      cwd = assertUsableCwd('dsh-fleet-subagent-codex', 'child cwd', request.cwd)
+      cwd = assertUsableCwd('dsh-fishpond-subagent-codex', 'child cwd', request.cwd)
     } catch (error: unknown) {
       if (request.signal.aborted) {
         throw new Error(
-          'dsh-fleet-subagent-codex: request was aborted before app-server startup',
+          'dsh-fishpond-subagent-codex: request was aborted before app-server startup',
         )
       }
       throw codexStartupFailure(error)
@@ -91,7 +91,7 @@ class CodexProvider implements SubagentProvider {
       subprocess: this.ctx.subprocess,
       onError: (error, stopReason) => {
         this.ctx.logger.warn(
-          `dsh-fleet-subagent-codex "${this.name}": child run failed (${stopReason}): ${error.message}`,
+          `dsh-fishpond-subagent-codex "${this.name}": child run failed (${stopReason}): ${error.message}`,
         )
       },
     }
@@ -113,13 +113,13 @@ export function apply(ctx: Context, config: Config): void {
     disposeGraceMs: config.disposeGraceMs ?? DEFAULT_DISPOSE_GRACE_MS,
   }
   assertPositiveFinite(
-    'dsh-fleet-subagent-codex',
+    'dsh-fishpond-subagent-codex',
     'disposeGraceMs',
     resolved.disposeGraceMs,
   )
   if (resolved.disposeGraceMs > MAX_TIMER_DELAY_MS) {
     throw new Error(
-      `dsh-fleet-subagent-codex: disposeGraceMs must be no greater than ${MAX_TIMER_DELAY_MS}`,
+      `dsh-fishpond-subagent-codex: disposeGraceMs must be no greater than ${MAX_TIMER_DELAY_MS}`,
     )
   }
   ctx.subagents.registerProvider(new CodexProvider(

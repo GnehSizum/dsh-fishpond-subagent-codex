@@ -4,7 +4,7 @@
  * creation, flatten post-publication failures, and dispose to whole-range
  * quiescence.
  *
- * @module dsh-fleet-subagent-codex/run
+ * @module dsh-fishpond-subagent-codex/run
  */
 
 import { randomUUID } from 'node:crypto'
@@ -90,7 +90,7 @@ class CodexRunFailure extends Error {
     cause?: unknown,
   ) {
     super(
-      `dsh-fleet-subagent-codex: ${failureDiagnostic(facts)}`,
+      `dsh-fishpond-subagent-codex: ${failureDiagnostic(facts)}`,
       cause === undefined ? undefined : { cause },
     )
     this.name = 'CodexRunFailure'
@@ -139,17 +139,17 @@ function thrown(value: unknown): Error {
  */
 export function textTask(prompt: readonly ContentBlock[]): string[] {
   if (prompt.length === 0) {
-    throw new Error('dsh-fleet-subagent-codex: the one-shot task must contain only text blocks')
+    throw new Error('dsh-fishpond-subagent-codex: the one-shot task must contain only text blocks')
   }
   const texts: string[] = []
   for (const block of prompt) {
     if (block.type !== 'text') {
-      throw new Error('dsh-fleet-subagent-codex: the one-shot task must contain only text blocks')
+      throw new Error('dsh-fishpond-subagent-codex: the one-shot task must contain only text blocks')
     }
     texts.push(block.text)
   }
   if (texts.every(text => text.trim().length === 0)) {
-    throw new Error('dsh-fleet-subagent-codex: the one-shot task must not be empty')
+    throw new Error('dsh-fishpond-subagent-codex: the one-shot task must not be empty')
   }
   return texts
 }
@@ -201,15 +201,15 @@ export async function startCodexRun(
 ): Promise<SubagentRun> {
   const texts = textTask(request.prompt)
   if (request.signal.aborted) {
-    throw new Error('dsh-fleet-subagent-codex: request was aborted before app-server startup')
+    throw new Error('dsh-fishpond-subagent-codex: request was aborted before app-server startup')
   }
 
   let child: SubprocessHandle
   try {
     // Consume the launcher override here. Never forward the host environment
     // wholesale or fall back to another executable after an explicit miss.
-    const { DSH_FLEET_SUBAGENT_CODEX_BIN: override, ...env } = spec.env
-    const command = override ?? process.env.DSH_FLEET_SUBAGENT_CODEX_BIN ?? 'codex'
+    const { DSH_FISHPOND_SUBAGENT_CODEX_BIN: override, ...env } = spec.env
+    const command = override ?? process.env.DSH_FISHPOND_SUBAGENT_CODEX_BIN ?? 'codex'
     const bin = await spec.subprocess.resolveExecutable(command, env, request.signal)
     request.signal.throwIfAborted()
     child = spec.subprocess.spawn({
@@ -221,7 +221,7 @@ export async function startCodexRun(
     })
   } catch (error: unknown) {
     if (request.signal.aborted) {
-      throw new Error('dsh-fleet-subagent-codex: request was aborted before app-server startup')
+      throw new Error('dsh-fishpond-subagent-codex: request was aborted before app-server startup')
     }
     throw codexStartupFailure(thrown(error))
   }
@@ -285,7 +285,7 @@ export async function startCodexRun(
   const runAbort = new AbortController()
   const requestCancel = (): void => {
     if (runAbort.signal.aborted) return
-    runAbort.abort(new Error('dsh-fleet-subagent-codex: run cancelled locally'))
+    runAbort.abort(new Error('dsh-fishpond-subagent-codex: run cancelled locally'))
     wire.interrupt()
   }
   const onAbort = (): void => { requestCancel() }
@@ -322,12 +322,12 @@ export async function startCodexRun(
       )
     }
     if (cancelledBeforeCleanup) {
-      throw new Error('dsh-fleet-subagent-codex: request was aborted before run publication')
+      throw new Error('dsh-fishpond-subagent-codex: request was aborted before run publication')
     }
     try {
       request.signal.throwIfAborted()
     } catch {
-      throw new Error('dsh-fleet-subagent-codex: request was aborted before run publication')
+      throw new Error('dsh-fishpond-subagent-codex: request was aborted before run publication')
     }
     throw failure
   }

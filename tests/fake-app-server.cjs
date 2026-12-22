@@ -21,7 +21,7 @@ record({
   argv: process.argv.slice(1),
   home: process.env.HOME,
   codexHome: process.env.CODEX_HOME,
-  leaked: 'DSH_FLEET_SUBAGENT_CODEX_BIN' in process.env || 'DSH_TEST_ONLY' in process.env,
+  leaked: 'DSH_FISHPOND_SUBAGENT_CODEX_BIN' in process.env || 'DSH_TEST_ONLY' in process.env,
 })
 createInterface({ input: process.stdin }).on('line', line => {
   const frame = JSON.parse(line)
