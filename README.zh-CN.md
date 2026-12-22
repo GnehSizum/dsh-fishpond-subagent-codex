@@ -2,9 +2,9 @@
 
 <p align="center"><img src="icon.svg" alt="Fishpond Codex subagent logo" width="96" /></p>
 
-![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-blue?style=flat) ![Node.js](https://img.shields.io/badge/Node.js-24%2B-3c873a?style=flat) ![Provider](https://img.shields.io/badge/provider-fishpond--codex-6b46c1?style=flat) ![License](https://img.shields.io/badge/license-MIT-green?style=flat)
+<p align="center"><img src="https://img.shields.io/badge/DSH-0.3.0--rc.4-blue?style=flat" alt="DSH" /> <img src="https://img.shields.io/badge/Node.js-24%2B-3c873a?style=flat" alt="Node.js" /> <img src="https://img.shields.io/badge/provider-fishpond--codex-6b46c1?style=flat" alt="Provider" /> <img src="https://img.shields.io/badge/license-MIT-green?style=flat" alt="License" /></p>
 
-[English](README.md) | 简体中文
+<p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a></p>
 
 一个用于 DeepSeek Harness 的本地一次性 Codex 子智能体，基于 [`@deepseek-ai/dsh-subagent-codex@0.3.0-rc.4`](https://www.npmjs.com/package/@deepseek-ai/dsh-subagent-codex/v/0.3.0-rc.4) 二次开发（MIT）。它通过 `codex app-server --stdio` 调用系统 Codex CLI，注册 provider `fishpond-codex` 和工具 `subagent_codex`（`maxDepth: provider-managed`）。
 
