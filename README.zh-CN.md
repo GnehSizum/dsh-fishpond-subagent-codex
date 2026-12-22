@@ -1,10 +1,12 @@
 # dsh-fishpond-subagent-codex
 
+<p align="center"><img src="icon.svg" alt="Fishpond Codex subagent logo" width="96" /></p>
+
 ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-blue?style=flat) ![Node.js](https://img.shields.io/badge/Node.js-24%2B-3c873a?style=flat) ![Provider](https://img.shields.io/badge/provider-fishpond--codex-6b46c1?style=flat) ![License](https://img.shields.io/badge/license-MIT-green?style=flat)
 
 [English](README.md) | 简体中文
 
-一个用于 DeepSeek Harness 的本地一次性 Codex 子智能体，基于 [`@deepseek-ai/dsh-subagent-codex@0.3.0-rc.4`](https://www.npmjs.com/package/@deepseek-ai/dsh-subagent-codex/v/0.3.0-rc.4) 二次开发（MIT，见 [LICENSE](LICENSE)）。它通过 `codex app-server --stdio` 调用系统 Codex CLI，注册 provider `fishpond-codex` 和工具 `subagent_codex`（`maxDepth: provider-managed`）。
+一个用于 DeepSeek Harness 的本地一次性 Codex 子智能体，基于 [`@deepseek-ai/dsh-subagent-codex@0.3.0-rc.4`](https://www.npmjs.com/package/@deepseek-ai/dsh-subagent-codex/v/0.3.0-rc.4) 二次开发（MIT）。它通过 `codex app-server --stdio` 调用系统 Codex CLI，注册 provider `fishpond-codex` 和工具 `subagent_codex`（`maxDepth: provider-managed`）。
 
 ## 前置条件
 
@@ -18,13 +20,11 @@ npm install --no-package-lock --ignore-scripts
 npm run check   # typecheck、测试、构建 -> lib/index.js
 ```
 
-构建完成后通过 DSH 插件管理器添加此目录，或执行 `dsh plugin --profile <名称> add <插件目录绝对路径>`。测试使用模拟 app-server，不需要登录或调用模型。
+通过 DSH 插件管理器添加构建目录，或执行 `dsh plugin --profile <名称> add <插件目录绝对路径>`。测试使用模拟 app-server，不需要登录或调用模型。
 
 ## 配置
 
 沿用 DSH 的环境清理和 Codex 原生认证/配置（包括 `HOME`、`CODEX_HOME`，通常为 `~/.codex/config.toml`）。可用宿主环境变量或插件 `config.env` 设置 `DSH_FISHPOND_SUBAGENT_CODEX_BIN` 选择可信的 Codex 可执行文件；显式配置无效时直接失败，不回退。
-
-可选插件配置示例（另见 `cordis.patch.yml`）：
 
 ```yaml
 - id: fishpond-subagent-codex
@@ -39,3 +39,7 @@ npm run check   # typecheck、测试、构建 -> lib/index.js
 
 - 每次调用创建全新的临时 Codex 线程，只接受文本任务，不支持续跑或人工审批，也不会追加权限；交互式或未知权限请求会终止任务。
 - 本插件只提供一次性执行。工作树隔离、路径租约和 Gate 验收仍由 `dsh-fishpond` 管理。
+
+## 许可证
+
+MIT，上游版权与归属见 [LICENSE](LICENSE)。
